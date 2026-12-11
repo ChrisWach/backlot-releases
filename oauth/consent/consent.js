@@ -78,6 +78,12 @@
     return null;
   }
 
+  function isLoopback(raw) {
+    var url;
+    try { url = new URL(String(raw)); } catch (e) { return false; }
+    return url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "[::1]" || url.hostname === "localhost");
+  }
+
   function leave(raw) {
     var target = safeRedirect(raw);
     token = null;
@@ -198,9 +204,17 @@
         say("This request is incomplete. Start again from your AI app.", true);
         return;
       }
-      // An app on the web (an https return address) reaches Backlot through the remote
-      // endpoint, which serves page-limited connections only: it must get a page.
-      var remote = /^https:/i.test(String(details.redirect_uri || ""));
+      // Only a return address the page can send the browser back to (https, or a
+      // loopback http callback) is accepted, before anything is saved (QA e4e7c9f9 #1).
+      if (!safeRedirect(details.redirect_uri)) {
+        say("This app's return address isn't supported. Nothing was saved. Start again from your AI app.", true);
+        token = null;
+        return;
+      }
+      // Only the Backlot Connector on this Mac (a loopback http return address) may
+      // have everything; any other app reaches Backlot through the remote endpoint,
+      // which serves page-limited connections only, so it must get a page.
+      var remote = !isLoopback(details.redirect_uri);
       request = { clientID: String(clientID), clientName: String(clientName).slice(0, 200), remote: remote };
       setUpScope(remote);
       $("client-name").textContent = request.clientName;
@@ -221,7 +235,7 @@
     all.disabled = remote;
     $("scope-all-choice").hidden = remote;
     if (remote) {
-      $("scope-help").textContent = "Pick a page. Apps on the web get only that page and the pages inside it.";
+      $("scope-help").textContent = "Pick a page. This app gets only that page and the pages inside it.";
     }
     searchPages();
   }
@@ -277,7 +291,8 @@
     var access = checked && checked.value === "read_edit" ? "read_edit" : "read";
     var scope = chosenScope();
     if (action === "approve" && (scope.none || (request.remote && !scope.page))) {
-      say("Pick which pages it may use first.", true);
+      // Next to Allow, where the eye is (QA e4e7c9f9 #2), and announced.
+      $("pick-status").textContent = "Pick which pages it may use first.";
       $("page-search").focus();
       return;
     }
@@ -326,7 +341,7 @@
     $("deny").addEventListener("click", function () { decide("deny"); });
     // Picking clears a "pick first" message.
     $("scope-set").addEventListener("change", function () {
-      if ($("status").classList.contains("error")) { say(""); }
+      $("pick-status").textContent = "";
     });
     $("page-search").addEventListener("input", function () {
       clearTimeout(searchTimer);
