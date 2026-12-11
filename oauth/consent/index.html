@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://mpwlxyqhvllwncjmsslc.supabase.co; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Connect an AI app to Backlot</title>
+<link rel="stylesheet" href="consent.css">
+<script src="config.js" defer></script>
+<script src="consent.js" defer></script>
+</head>
+<body>
+<main>
+  <h1 id="title" tabindex="-1">Connect an AI app to Backlot</h1>
+  <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+
+  <!-- 1. Sign in: an email code (and, on a local test build only, a password). -->
+  <section id="signin" hidden inert aria-labelledby="signin-heading">
+    <h2 id="signin-heading" class="small">Sign in with your Movieguide account to continue.</h2>
+    <form id="code-form" novalidate>
+      <label for="email">Email
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <button id="send-code" type="submit" class="primary">Email me a code</button>
+      <div id="code-step" hidden>
+        <label for="code">Code from the email
+          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10">
+        </label>
+        <button id="verify-code" type="button" class="primary">Sign in</button>
+        <button id="resend-code" type="button">Send a new code</button>
+      </div>
+    </form>
+    <form id="password-form" hidden novalidate>
+      <p class="small">Local test sign-in (this build only works against a test server on this Mac).</p>
+      <label for="pw-email">Email <input id="pw-email" type="email" autocomplete="username" required></label>
+      <label for="password">Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Sign in</button>
+    </form>
+  </section>
+
+  <!-- 2. Consent. -->
+  <section id="consent" hidden inert aria-labelledby="title">
+    <p><strong id="client-name">An AI app</strong> wants to use Backlot as <strong id="who">you</strong>.</p>
+    <p>It sees only what you can see in Backlot. It can never delete, share, move pages, change a database's columns or change members. You can disconnect it at any time in Backlot's Settings.</p>
+    <fieldset>
+      <legend>What may it do?</legend>
+      <label class="choice"><input type="radio" name="access" value="read" checked>
+        <span>Read only <span class="choice-note">Recommended. It can read and search your pages.</span></span></label>
+      <label class="choice"><input type="radio" name="access" value="read_edit">
+        <span>Read and edit <span class="choice-note">It can also change text, table cells and tasks.</span></span></label>
+    </fieldset>
+    <fieldset id="scope-set">
+      <legend>Which pages may it use?</legend>
+      <p class="small" id="scope-help">Pick a page. It also gets the pages inside it, and nothing else.</p>
+      <label class="choice" id="scope-all-choice"><input type="radio" name="page" value="all">
+        <span>Everything you can see <span class="choice-note">Only for the Backlot Connector on this Mac.</span></span></label>
+      <label for="page-search">Find a page
+        <input id="page-search" type="text" autocomplete="off" spellcheck="false" aria-describedby="page-pick-status">
+      </label>
+      <p id="page-pick-status" class="small" role="status" aria-live="polite"></p>
+      <div id="page-results" role="group" aria-label="Pages"></div>
+    </fieldset>
+    <p class="small">It will return to <span id="redirect"></span></p>
+    <button id="allow" type="button" class="primary">Allow</button>
+    <button id="deny" type="button">Deny</button>
+  </section>
+</main>
+</body>
+</html>

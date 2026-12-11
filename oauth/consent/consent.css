@@ -1,0 +1,26 @@
+/* Backlot's look (same tokens as the gateway's pages). */
+:root { color-scheme: light dark; --ink:#1d1d1f; --paper:#fff; --muted:#6e6e73; --line:#d2d2d7; --accent:#3d1fe0; --error:#c0392b; }
+@media (prefers-color-scheme: dark) { :root { --ink:#f5f5f7; --paper:#111; --muted:#a1a1a6; --line:#3a3a3c; --accent:#7c6cff; --error:#ff6b5b; } }
+* { box-sizing: border-box; }
+body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color: var(--ink); background: var(--paper); margin: 0; padding: 48px 16px; }
+main { max-width: 440px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 12px; }
+p { margin: 8px 0; }
+.small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+label { display: block; margin: 12px 0; font-weight: 500; }
+input[type=email], input[type=text], input[type=password] { display: block; width: 100%; padding: 9px 10px; font: inherit; margin-top: 4px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--muted); background: transparent; color: var(--ink); cursor: pointer; margin: 6px 8px 6px 0; min-height: 40px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin: 14px 0; }
+legend { font-weight: 600; padding: 0 4px; }
+label.choice { display: flex; gap: 10px; align-items: baseline; font-weight: 400; }
+label.choice input { margin: 0; }
+.choice-note { display: block; color: var(--muted); font-size: 13px; }
+.status { min-height: 1.5em; }
+#page-results { max-height: 240px; overflow-y: auto; }
+#page-results label.choice { margin: 6px 0; overflow-wrap: anywhere; }
+.status.error { color: var(--error); font-weight: 500; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { button { transition: opacity .15s; } }
