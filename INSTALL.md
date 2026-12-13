@@ -1,9 +1,9 @@
 # Install Backlot for Movieguide
 
-Backlot 0.1.429, build 429. For Macs running macOS 14 or later, including Apple
+Backlot 0.1.430, build 430. For Macs running macOS 14 or later, including Apple
 Silicon and Intel.
 
-Download: https://github.com/ChrisWach/backlot-releases/releases/download/v0.1.429-429/Backlot-0.1.429-429-prod.dmg
+Download: https://github.com/ChrisWach/backlot-releases/releases/download/v0.1.430-430/Backlot-0.1.430-430-prod.dmg
 
 1. Download and open the DMG. Drag Backlot into Applications.
 2. Eject the Backlot disk and open Backlot from Applications.
@@ -18,7 +18,7 @@ Download: https://github.com/ChrisWach/backlot-releases/releases/download/v0.1.4
    or problem report.
 
 Already using Backlot? Quit it before replacing it in Applications, or use
-Backlot > Check for Updates once build 429 is offered. Keep the same app
+Backlot > Check for Updates once build 430 is offered. Keep the same app
 location. Do not remove Backlot's saved data or Keychain items.
 
 Guest pages stay on the Mac and are separate from the team workspace.
