@@ -211,12 +211,12 @@
         token = null;
         return;
       }
-      // Only the Backlot Connector on this Mac (a loopback http return address) may
-      // have everything; any other app reaches Backlot through the remote endpoint,
-      // which serves page-limited connections only, so it must get a page.
+      // Every app, the Backlot Connector on this Mac included (PM 2026-12-11, decision
+      // (a)), gets a scoped grant: "All my pages" (the default) or one page, so all of
+      // its calls go through the one entry point, mcp_scoped_call. Nothing is unscoped.
       var remote = !isLoopback(details.redirect_uri);
       request = { clientID: String(clientID), clientName: String(clientName).slice(0, 200), remote: remote };
-      setUpScope(remote);
+      setUpScope();
       $("client-name").textContent = request.clientName;
       $("who").textContent = email || "you";
       $("redirect").textContent = String(details.redirect_uri || "");
@@ -227,35 +227,68 @@
     }, function () { say("Backlot couldn't be reached. Check the connection and try again.", true); });
   }
 
-  // ---- Which pages: one page tree, or (the Mac's Connector only) everything ----
-  // Shown up front with nothing chosen: the user always picks.
-  function setUpScope(remote) {
-    var all = document.querySelector("input[name=page][value=all]");
-    all.checked = false;
-    all.disabled = remote;
-    $("scope-all-choice").hidden = remote;
-    if (remote) {
-      $("scope-help").textContent = "Pick a page. This app gets only that page and the pages inside it.";
-    }
+  // ---- Which pages: All my pages, picked by default for every app (Chris
+  // 2026-12-11: an AI app can do what its user can); one page tree is the
+  // narrower choice ----
+  function setUpScope() {
+    var allPages = document.querySelector("input[name=page][value=all_pages]");
+    allPages.checked = true;
+    allPages.disabled = false;
+    $("all-pages-warning").textContent = request.clientName +
+      " can see every page you can see. You can disconnect it any time in Backlot's Settings.";
     searchPages();
   }
 
   function chosenScope() {
     var picked = document.querySelector("input[name=page]:checked");
-    if (!picked) { return { none: true, all: false, page: null }; }
-    if (picked.value === "all") { return { none: false, all: true, page: null }; }
-    return { none: false, all: false, page: picked.value };
+    if (!picked) { return { none: true, all: false, allPages: false, page: null }; }
+    if (picked.value === "all_pages") { return { none: false, all: false, allPages: true, page: null }; }
+    return { none: false, all: false, allPages: false, page: picked.value };
+  }
+
+  // "Untitled" pages are told apart by where they sit: "in Parent", or
+  // "in Grandparent ▸ Parent". Titles only, of pages the user can already see.
+  function titleOf(page) { return String((page && page.title) || "").trim() || "Untitled"; }
+
+  function parentsOf(ids) {
+    var wanted = ids.filter(function (id, i) { return id && ids.indexOf(id) === i; });
+    if (!wanted.length) { return Promise.resolve({}); }
+    return api("/rest/v1/pages?select=id,title,parent_page_id&deleted_at=is.null&id=in.(" +
+               wanted.map(encodeURIComponent).join(",") + ")", { token: token })
+      .then(function (result) {
+        var byID = {};
+        if (result.ok && Array.isArray(result.json)) {
+          result.json.forEach(function (page) { byID[String(page.id)] = page; });
+        }
+        return byID;
+      }, function () { return {}; });
+  }
+
+  function placeOf(page, parents, grandparents) {
+    var parent = page.parent_page_id ? parents[String(page.parent_page_id)] : null;
+    if (!parent) { return ""; }
+    var grand = parent.parent_page_id ? grandparents[String(parent.parent_page_id)] : null;
+    return "in " + (grand ? titleOf(grand) + " \u25B8 " : "") + titleOf(parent);
   }
 
   function searchPages() {
     if (!token) { return; }
     var q = $("page-search").value.trim().replace(/[*%\\]/g, "").slice(0, 100);
     var serial = ++searchSerial;
-    var path = "/rest/v1/pages?select=id,title&deleted_at=is.null&order=updated_at.desc&limit=25";
+    var path = "/rest/v1/pages?select=id,title,parent_page_id&deleted_at=is.null&order=updated_at.desc&limit=25";
     if (q) { path += "&title=ilike." + encodeURIComponent("*" + q + "*"); }
     $("page-pick-status").textContent = "Looking…";
     api(path, { token: token }).then(function (result) {
+      if (!result.ok || !Array.isArray(result.json)) { return { result: result, parents: {}, grandparents: {} }; }
+      return parentsOf(result.json.map(function (page) { return page.parent_page_id; })).then(function (parents) {
+        var up = Object.keys(parents).map(function (id) { return parents[id].parent_page_id; });
+        return parentsOf(up).then(function (grandparents) {
+          return { result: result, parents: parents, grandparents: grandparents };
+        });
+      });
+    }).then(function (found) {
       if (serial !== searchSerial) { return; }
+      var result = found.result;
       var box = $("page-results");
       var keep = chosenScope().page;
       if (!result.ok || !Array.isArray(result.json)) {
@@ -272,7 +305,14 @@
         input.value = String(page.id);
         input.checked = input.value === keep;
         var span = document.createElement("span");
-        span.textContent = String(page.title || "").trim() || "Untitled";
+        span.textContent = titleOf(page);
+        var place = placeOf(page, found.parents, found.grandparents);
+        if (place) {
+          var note = document.createElement("span");
+          note.className = "choice-note";
+          note.textContent = place;
+          span.appendChild(note);
+        }
         label.appendChild(input);
         label.appendChild(span);
         box.appendChild(label);
@@ -288,9 +328,11 @@
   function decide(action) {
     if (!request || !token) { return; }
     var checked = document.querySelector("input[name=access]:checked");
-    var access = checked && checked.value === "read_edit" ? "read_edit" : "read";
+    var access = checked && (checked.value === "full" || checked.value === "read_edit") ? checked.value : "read";
     var scope = chosenScope();
-    if (action === "approve" && (scope.none || (request.remote && !scope.page))) {
+    // All my pages or one page; never unscoped.
+    var allowed = scope.page || scope.allPages;
+    if (action === "approve" && !allowed) {
       // Next to Allow, where the eye is (QA e4e7c9f9 #2), and announced.
       $("pick-status").textContent = "Pick which pages it may use first.";
       $("page-search").focus();
@@ -304,9 +346,12 @@
           body: { p_client_id: request.clientID, p_access: access, p_client_name: request.clientName } })
         .then(function (saved) {
           if (!saved.ok) { return saved; }
-          return api("/rest/v1/rpc/mcp_grant_set_scope", { method: "POST", token: token,
-            body: { p_client_id: request.clientID, p_scope_page_id: scope.all ? null : scope.page } })
-            .then(function (set) { return { ok: set.ok && set.json === true }; });
+          var setScope = scope.allPages
+            ? api("/rest/v1/rpc/mcp_grant_set_all_pages", { method: "POST", token: token,
+                body: { p_client_id: request.clientID } })
+            : api("/rest/v1/rpc/mcp_grant_set_scope", { method: "POST", token: token,
+                body: { p_client_id: request.clientID, p_scope_page_id: scope.page } });
+          return setScope.then(function (set) { return { ok: set.ok && set.json === true }; });
         })
       : Promise.resolve({ ok: true });
     say(action === "approve" ? "Saving your choice…" : "Telling the app…");

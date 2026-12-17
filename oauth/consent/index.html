@@ -43,19 +43,21 @@
   <!-- 2. Consent. -->
   <section id="consent" hidden inert aria-labelledby="title">
     <p><strong id="client-name">An AI app</strong> wants to use Backlot as <strong id="who">you</strong>.</p>
-    <p>It sees only what you can see in Backlot. It can never delete, share, move pages, change a database's columns or change members. You can disconnect it at any time in Backlot's Settings.</p>
+    <p id="consent-summary">It acts as you: it can do what you can do in Backlot, on the pages you pick, and never more. Deleting moves things to Trash, where you can restore them. You can disconnect it at any time in Backlot's Settings.</p>
     <fieldset>
       <legend>What may it do?</legend>
-      <label class="choice"><input type="radio" name="access" value="read" checked>
-        <span>Read only <span class="choice-note">Recommended. It can read and search your pages.</span></span></label>
+      <label class="choice"><input type="radio" name="access" value="full" checked>
+        <span>Everything you can do <span class="choice-note">Read, edit, move to Trash and restore, move pages, share, change columns, and if you own the workspace, invite people and change their roles where you are allowed.</span></span></label>
       <label class="choice"><input type="radio" name="access" value="read_edit">
-        <span>Read and edit <span class="choice-note">It can also change text, table cells and tasks.</span></span></label>
+        <span>Read and edit <span class="choice-note">Read, add pages and rows, and change text and table cells.</span></span></label>
+      <label class="choice"><input type="radio" name="access" value="read">
+        <span>Read only <span class="choice-note">It can read and search.</span></span></label>
     </fieldset>
     <fieldset id="scope-set">
       <legend>Which pages may it use?</legend>
-      <p class="small" id="scope-help">Pick a page. It also gets the pages inside it, and nothing else.</p>
-      <label class="choice" id="scope-all-choice"><input type="radio" name="page" value="all">
-        <span>Everything you can see <span class="choice-note">Only for the Backlot Connector on this Mac.</span></span></label>
+      <p class="small" id="scope-help">All your pages, or one page and the pages inside it.</p>
+      <label class="choice" id="scope-all-pages-choice"><input type="radio" name="page" value="all_pages" checked>
+        <span>All my pages <span class="choice-note warning" id="all-pages-warning">This app can see every page you can see. You can disconnect it any time in Backlot's Settings.</span></span></label>
       <label for="page-search">Find a page
         <input id="page-search" type="text" autocomplete="off" spellcheck="false" aria-describedby="page-pick-status">
       </label>

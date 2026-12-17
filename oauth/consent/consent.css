@@ -18,6 +18,7 @@ legend { font-weight: 600; padding: 0 4px; }
 label.choice { display: flex; gap: 10px; align-items: baseline; font-weight: 400; }
 label.choice input { margin: 0; }
 .choice-note { display: block; color: var(--muted); font-size: 13px; }
+.choice-note.warning { color: inherit; font-weight: 600; }
 .status { min-height: 1.5em; }
 #page-results { max-height: 240px; overflow-y: auto; }
 #page-results label.choice { margin: 6px 0; overflow-wrap: anywhere; }
